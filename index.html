@@ -166,10 +166,6 @@ header{display:flex;align-items:center;gap:8px;padding:8px 12px 0;z-index:3}
 
 [data-t=kolikko]{font-size:18px}[data-t=kolikko] :is(#msg,.plate b,#me b,.go,.alt,label,dialog p){font-size:20px}[data-t=kolikko] :is(.pts,.plate,#me .pts,#round){font-size:17px}
 [data-t=kangas] h1{background:#f6f1e7;padding:4px 18px 8px;border-radius:22px}
-/* Vaikeustaso */
-.lv{padding:4px 0 10px}.lv div{display:flex;align-items:baseline;justify-content:space-between}.lv output{font:400 40px/1 var(--disp),sans-serif}
-.lv input{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
-.lv p{margin:0}
 /* Alkunäyttö */
 #home{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:24px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;z-index:4}
 body.home #home{display:flex}
@@ -248,7 +244,6 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
 
 <dialog id="dMenu"><h2>Valikko</h2>
 <button class="alt" id="bRules" style="margin:0 0 8px">Lue säännöt</button>
-<div class="lv"><div><label for="level" style="min-height:0"><b>Vastustajien taso</b></label><output id="lvN" for="level"></output></div><input type="range" id="level" min="1" max="100"><p class="fine" id="lvT"></p></div>
 <label>Tahti<select id="pace"><option value="1">Rauhallinen</option><option value="0">Ripeä</option><option value="2">Jatka napauttamalla</option></select></label>
 <label>Näytä kierroksen näädät<input type="checkbox" id="show"></label>
 <h3>Uusi peli</h3>
@@ -398,7 +393,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('naata-'+k))??d}ca
 const save=(k,v)=>{try{localStorage.setItem('naata-'+k,JSON.stringify(v))}catch{}};
 const old=load('game',null);
 let cfg={n:4,level:100,nines:[5,1,3,3],pace:1,show:true,look:'yohehku',...load('cfg',{})},stats=load('stats',{games:0,wins:0,sum:0}),g=old||newGame(cfg.n,cfg.level,cfg.nines),timer,T0,busy=false,geo;
-if(cfg.v!==2){cfg.v=2;cfg.level=cfg.level===0?30:cfg.level===1?70:cfg.level}g.level=cfg.level;
+cfg.v=2;cfg.level=g.level=100; // vastustajat pelaavat aina tasolla 100
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=x=>x+(x===1?' näätä':' näätää');
 const sk=()=>`<svg class="naata" aria-hidden="true"><use href="#${T0[3]}"/></svg>`;
@@ -490,7 +485,7 @@ function next(){
       const X=Math.max(8,Math.min(geo.W-90,x-40)),Y=w?y-30:geo.H-50;q.style.transform=tf(X,Y);
       if(!still)q.animate([{transform:tf(X,Y+20,0,.4),opacity:0},{transform:tf(X,Y-6,0,1.15),opacity:1,offset:.25},{transform:tf(X,Y,0,1),opacity:1,offset:.75},{transform:tf(X,Y-28),opacity:0}],{duration:1300});setTimeout(()=>q.remove(),1280);
       const h=w?document.querySelector(`[data-s="${w}"]`):$('me');h.classList.add('hurt');setTimeout(()=>h.classList.remove('hurt'),550)}
-    if(g.phase==='over'){stats.games++;stats.sum+=g.totals[0];if(g.totals[0]===Math.min(...g.totals)){stats.wins++;stats.best=Math.max(stats.best||0,Math.min(g.low??100,g.level))}save('stats',stats)}
+    if(g.phase==='over'){stats.games++;stats.sum+=g.totals[0];if(g.totals[0]===Math.min(...g.totals)){stats.wins++}save('stats',stats)}
     step()},d);
 }
 function score(){
@@ -502,12 +497,9 @@ function score(){
   if(!$('dScore').open)setTimeout(()=>{if(!$('dScore').open&&(g.phase==='round'||g.phase==='over'))$('dScore').showModal()},still?0:700);
 }
 const begin=()=>{busy=false;build();step(true)};
-const LV=[[5,'Täysin pihalla'],[20,'Hölmöilee tahallaan'],[35,'Pelaa miten sattuu'],[50,'Aloittelija'],[65,'Kotipelaaja'],[80,'Kokenut'],[92,'Kova vastus'],[99,'Mestari'],[100,'Huippu: aina paras arvioitu siirto']];
-const lvl=()=>{$('lvN').textContent=cfg.level;$('lvT').textContent=LV.find(x=>cfg.level<=x[0])[1]+'. Muutos vaikuttaa heti.'};
-$('level').oninput=e=>{cfg.level=g.level=+e.target.value;g.low=Math.min(g.low??100,cfg.level);save('cfg',cfg);lvl();home()};
 const fresh=()=>{g=newGame(cfg.n,cfg.level,cfg.nines)};
 function enter(){document.body.classList.remove('home');build();step(true)}
-function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.';$('homeP').append(document.createElement('br'),`Vastustajien taso ${cfg.level}/100`)}
+function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.'}
 $('bPlay').onclick=enter;
 $('bNext').onclick=()=>{$('dScore').close();if(g.phase==='over')fresh();else{g.round++;newRound(g)}begin()};
 $('dScore').addEventListener('cancel',e=>e.preventDefault());
@@ -523,8 +515,8 @@ $('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cfg.loo
 $('bLooks').onclick=$('bHomeLooks').onclick=()=>{$('looks').hidden=false;document.querySelector('#strip [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})};
 $('bLooksOk').onclick=()=>{$('looks').hidden=true};
 $('bRules').onclick=()=>{$('dMenu').close();$('dRules').showModal()};
-$('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','level','pace'])$(k).value=cfg[k];lvl();for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;
-  $('stats').textContent=stats.games?`Pelejä ${stats.games}, voittoja ${stats.wins}, näätiä keskimäärin ${(stats.sum/stats.games).toFixed(1).replace('.',',')} pelissä.${stats.best?` Kovin voitettu taso ${stats.best}.`:''}`:'Pelitilastosi ilmestyvät tähän ensimmäisen pelin jälkeen.';
+$('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','pace'])$(k).value=cfg[k];for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;
+  $('stats').textContent=stats.games?`Pelejä ${stats.games}, voittoja ${stats.wins}, näätiä keskimäärin ${(stats.sum/stats.games).toFixed(1).replace('.',',')} pelissä.`:'Pelitilastosi ilmestyvät tähän ensimmäisen pelin jälkeen.';
   $('dMenu').showModal()};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('pace').onchange=e=>{cfg.pace=+e.target.value;save('cfg',cfg);if(!document.body.classList.contains('home')&&!busy)step()};
