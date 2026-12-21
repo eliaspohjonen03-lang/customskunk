@@ -397,7 +397,7 @@ const $=i=>document.getElementById(i),NAMES=['Sinä','Tuisku','Kaarna','Halla','
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('naata-'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('naata-'+k,JSON.stringify(v))}catch{}};
 const old=load('game',null);
-let cfg={n:4,level:50,nines:[5,3,3,3],pace:1,show:true,look:'yohehku',...load('cfg',{})},stats=load('stats',{games:0,wins:0,sum:0}),g=old||newGame(cfg.n,cfg.level,cfg.nines),timer,T0,busy=false,geo;
+let cfg={n:4,level:50,nines:[5,1,3,3],pace:1,show:true,look:'yohehku',...load('cfg',{})},stats=load('stats',{games:0,wins:0,sum:0}),g=old||newGame(cfg.n,cfg.level,cfg.nines),timer,T0,busy=false,geo;
 if(cfg.v!==2){cfg.v=2;cfg.level=cfg.level===0?30:cfg.level===1?70:cfg.level}g.level=cfg.level;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=x=>x+(x===1?' näätä':' näätää');
