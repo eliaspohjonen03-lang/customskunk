@@ -164,7 +164,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 12px 0;z-index:3}
 [data-t=paperi] .card .a5{width:78cqw}[data-t=paperi] .card .a5 svg{width:24cqw}
 [data-t=paperi] #felt{box-shadow:0 0 0 14px #ffc2a1,0 8px 18px 12px #3c174255,inset 0 8px 14px #3c174255,inset 0 0 0 18px #f4687a,inset 0 10px 20px 18px #3c174244}
 
-[data-t=kolikko]{font-size:18px}[data-t=kolikko] :is(#msg,.plate b,#me b,.go,.alt,label,dialog p){font-size:20px}[data-t=kolikko] :is(.pts,.plate,#me .pts,#round){font-size:17px}
+[data-t=kolikko]{font-size:18px}[data-t=kolikko] :is(#msg,.plate b,#me b,.go,.alt,label,dialog p,dialog li){font-size:20px}[data-t=kolikko] :is(.pts,.plate,#me .pts,#round){font-size:17px}
 [data-t=kangas] h1{background:#f6f1e7;padding:4px 18px 8px;border-radius:22px}
 /* Alkunäyttö */
 #home{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:24px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;z-index:4}
@@ -183,6 +183,7 @@ dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px;font:400 27px/1.1 var(--disp),sans-serif}
 dialog h3{margin:18px 0 4px;font-size:17px}
 dialog p{margin:0 0 10px}
+dialog ul{margin:0 0 12px;padding-left:20px}dialog li{margin:0 0 8px}
 .go,.alt{width:100%;min-height:52px;border-radius:var(--rad);margin-top:12px;font-size:17px}
 .go{background:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}
 .go:active{transform:translateY(3px);box-shadow:none}
@@ -226,24 +227,27 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
 </svg>
 <div id="scene" aria-hidden="true"></div>
 <div id="app">
-<header><div id="round"></div><button class="ico" id="bLooks" aria-label="Ulkoasu"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c2 0 2-1.500 1.500-2.500-.8-1.800.3-3 2-3H18a3 3 0 003-3C21 7 17 3 12 3z"/><path d="M7.500 12v.01M9.500 7.500v.01M14.500 7.500v.01"/></svg></button><button class="ico" id="bMenu" aria-label="Valikko"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header>
+<header><div id="round"></div><button class="ico" id="bLooks" aria-label="Ulkoasu"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c2 0 2-1.500 1.500-2.500-.8-1.800.3-3 2-3H18a3 3 0 003-3C21 7 17 3 12 3z"/><path d="M7.500 12v.01M9.500 7.500v.01M14.500 7.500v.01"/></svg></button><button class="ico" id="bHelp" aria-label="Säännöt"><svg viewBox="0 0 24 24"><path d="M8 8.500a4 4 0 118 0c0 2.800-4 3-4 6M12 19.500v.01"/></svg></button><button class="ico" id="bMenu" aria-label="Valikko"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header>
 <div id="stage"><div id="felt"><svg aria-hidden="true"><use id="emb"/></svg></div><div id="spots"></div><div id="seats"></div><div id="pile"></div></div>
 <div id="me"><div class="ava" style="--at:#b45cff"><svg aria-hidden="true"><use href="#hlo"/></svg></div><div><b>Sinä</b><div class="pts" id="mypts"></div></div><div id="msg" role="status"></div></div>
 <div id="hand"></div>
 </div>
-<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Näätätreeni</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset ja säännöt</button></main>
+<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Näätätreeni</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="alt" id="bHomeRules">Säännöt</button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset</button></main>
 <section id="looks" aria-label="Ulkoasun valinta" hidden><div><b id="lookName"></b><button id="bLooksOk">Valmis</button></div><div id="strip"></div></section>
 <dialog id="dRules"><h2>Säännöt</h2>
-<p>Pelin lopussa voittaa se, jolla on vähiten haisunäätiä.</p>
-<h3>Kortit</h3><p>Neljä väriä, joissa jokaisessa kortit 1–10. Näätiä on jokaisessa punaisessa kortissa ja kaikkien värien yseissä. Määrä näkyy kortissa.</p>
-<h3>Tikki</h3><p>Sinisen kakkosen saanut aloittaa kierroksen pelaamalla sen. Muut pelaavat vuorollaan yhden kortin samaa väriä. Jos väriä ei ole kädessä, saa pelata minkä tahansa kortin.</p>
-<p>Aloitusvärin suurin kortti voittaa tikin. Voittaja ottaa tikin kortit ja aloittaa seuraavan tikin. Valttia ei ole.</p>
-<h3>Pisteet</h3><p>Kun kortit on pelattu, jokainen laskee tikeistään näädät. Peli kestää kuusi kierrosta.</p>
-<h3>Kolmella pelaajalla</h3><p>Sininen ykkönen jätetään pois, jotta kortit menevät tasan. Ratkaisu on tämän version oma.</p>
-<button class="go" data-x>Takaisin peliin</button></dialog>
+<p><b>Tavoite:</b> kerää mahdollisimman vähän haisunäätiä. Kuuden kierroksen jälkeen vähiten näätiä kerännyt voittaa.</p>
+<ul>
+<li><b>Aloitus:</b> sinisen kakkosen saanut aloittaa kierroksen pelaamalla sen.</li>
+<li><b>Väripakko:</b> pelaa samaa väriä kuin tikin ensimmäinen kortti. Jos väriä ei ole, pelaa mitä tahansa.</li>
+<li><b>Tikin voitto:</b> aloitusvärin suurin kortti vie tikin näätineen ja aloittaa seuraavan. Valttia ei ole.</li>
+<li><b>Näädät:</b> jokaisessa punaisessa kortissa on 1, punaisessa ysissä 5. Myös muissa yseissä on näätiä; määrä näkyy kortissa.</li>
+</ul>
+<p class="fine">Kortit ovat 1–10 neljässä värissä. Kolmella pelaajalla sininen ykkönen jätetään pois.</p>
+<button class="go" data-x>Selvä</button></dialog>
 
 <dialog id="dMenu"><h2>Valikko</h2>
 <button class="alt" id="bRules" style="margin:0 0 8px">Lue säännöt</button>
+<label>Vaikeustaso<select id="diff"><option value="0">Normaali</option><option value="1">Helppo</option></select></label>
 <label>Tahti<select id="pace"><option value="1">Rauhallinen</option><option value="0">Ripeä</option><option value="2">Jatka napauttamalla</option></select></label>
 <label>Näytä kierroksen näädät<input type="checkbox" id="show"></label>
 <h3>Uusi peli</h3>
@@ -393,7 +397,8 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('naata-'+k))??d}ca
 const save=(k,v)=>{try{localStorage.setItem('naata-'+k,JSON.stringify(v))}catch{}};
 const old=load('game',null);
 let cfg={n:4,level:100,nines:[5,1,3,3],pace:1,show:true,look:'yohehku',...load('cfg',{})},stats=load('stats',{games:0,wins:0,sum:0}),g=old||newGame(cfg.n,cfg.level,cfg.nines),timer,T0,busy=false,geo;
-cfg.v=2;cfg.level=g.level=100; // vastustajat pelaavat aina tasolla 100
+// Vaikeustaso: normaali (oletus) on vastustajien taso 100, helppo on EASY
+const EASY=50,setLevel=()=>{cfg.level=g.level=cfg.easy?EASY:100};cfg.v=2;setLevel();
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=x=>x+(x===1?' näätä':' näätää');
 const sk=()=>`<svg class="naata" aria-hidden="true"><use href="#${T0[3]}"/></svg>`;
@@ -514,11 +519,12 @@ $('strip').innerHTML=THEMES.map(t=>`<button data-l="${t[0]}"><img src="${THUMBS[
 $('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cfg.look=b.dataset.l;save('cfg',cfg);look(cfg.look);b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});if(!document.body.classList.contains('home')&&!busy){build();draw()}};
 $('bLooks').onclick=$('bHomeLooks').onclick=()=>{$('looks').hidden=false;document.querySelector('#strip [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})};
 $('bLooksOk').onclick=()=>{$('looks').hidden=true};
-$('bRules').onclick=()=>{$('dMenu').close();$('dRules').showModal()};
-$('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','pace'])$(k).value=cfg[k];for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;
+$('bRules').onclick=$('bHelp').onclick=$('bHomeRules').onclick=()=>{$('dMenu').close();$('dRules').showModal();$('dRules').scrollTop=0};
+$('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','pace'])$(k).value=cfg[k];for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;$('diff').value=cfg.easy?1:0;
   $('stats').textContent=stats.games?`Pelejä ${stats.games}, voittoja ${stats.wins}, näätiä keskimäärin ${(stats.sum/stats.games).toFixed(1).replace('.',',')} pelissä.`:'Pelitilastosi ilmestyvät tähän ensimmäisen pelin jälkeen.';
   $('dMenu').showModal()};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('diff').onchange=e=>{cfg.easy=e.target.value==='1';setLevel();save('cfg',cfg);save('game',g)};
 $('pace').onchange=e=>{cfg.pace=+e.target.value;save('cfg',cfg);if(!document.body.classList.contains('home')&&!busy)step()};
 $('show').onchange=e=>{cfg.show=e.target.checked;save('cfg',cfg);if(!document.body.classList.contains('home'))draw()};
 $('bNew').onclick=()=>{cfg.n=+$('n').value;cfg.nines=[5,1,2,3].map((x,i)=>i?+$('y'+i).value:5);save('cfg',cfg);$('dMenu').close();clearTimeout(timer);fresh();document.body.classList.remove('home');begin()};

@@ -1,6 +1,6 @@
 # Näätätreeni
 
-Selaimessa pelattava tikkipeli, jossa yrität välttää haisunäätiä. Vastassa on 2–4 tietokonepelaajaa, ja niiden tason voi säätää väliltä 1–100. Peli toimii myös ilman verkkoa, kun sen on kerran avannut.
+Selaimessa pelattava tikkipeli, jossa yrität välttää haisunäätiä. Vastassa on 2–4 tietokonepelaajaa, ja vaikeustasoksi voi valita asetuksista normaalin (oletus) tai helpon. Peli toimii myös ilman verkkoa, kun sen on kerran avannut.
 
 **Pelaa:** https://eliaspohjonen03-lang.github.io/customskunk/
 
