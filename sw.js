@@ -1,6 +1,6 @@
 // Verkosta ensin, välimuistista kun verkkoa ei ole.
-const CACHE = 'naatatreeni-2';
-const FILES = ['./', 'index.html', 'peerjs.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'naatatreeni-3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
