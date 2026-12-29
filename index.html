@@ -195,10 +195,6 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
 .row .ava{width:46px;height:46px;margin:0;flex:none;border-width:2px}
 .row b{flex:1;text-align:left}.row span{color:var(--soft);font-size:15px}.row strong{font-size:24px;min-width:2.200ch;text-align:right}
 .row.first{background:color-mix(in srgb,var(--accent) 20%,transparent);outline:2px solid var(--accent)}
-input:not([type]){font:inherit;width:58%;min-height:46px;background:var(--solid);color:var(--text);border:1px solid var(--soft);border-radius:min(var(--rad),12px);padding:0 12px}
-#netMsg{padding:10px 12px;border-radius:min(var(--rad),12px);outline:2px solid var(--accent)}
-button:disabled{opacity:.5}[hidden]{display:none!important}
-.seat.off{opacity:.45}
 .fine{font-size:14px;color:var(--soft)}
 
 /* Ulkoasun valinta */
@@ -236,7 +232,7 @@ button:disabled{opacity:.5}[hidden]{display:none!important}
 <div id="me"><div class="ava" style="--at:#b45cff"><svg aria-hidden="true"><use href="#hlo"/></svg></div><div><b>Sinä</b><div class="pts" id="mypts"></div></div><div id="msg" role="status"></div></div>
 <div id="hand"></div>
 </div>
-<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Varo haisunäätää</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="alt" id="bNet">Pelaa kavereiden kanssa</button><button class="alt" id="bHomeRules">Säännöt</button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset</button></main>
+<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Varo haisunäätää</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="alt" id="bHomeRules">Säännöt</button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset</button></main>
 <section id="looks" aria-label="Ulkoasun valinta" hidden><div><b id="lookName"></b><button id="bLooksOk">Valmis</button></div><div id="strip"></div></section>
 <dialog id="dRules"><h2>Säännöt</h2>
 <p><b>Tavoite:</b> kerää mahdollisimman vähän haisunäätiä. Kuuden kierroksen jälkeen vähiten näätiä kerännyt voittaa.</p>
@@ -254,25 +250,14 @@ button:disabled{opacity:.5}[hidden]{display:none!important}
 <label>Vaikeustaso<select id="diff"><option value="0">Normaali</option><option value="1">Helppo</option></select></label>
 <label>Tahti<select id="pace"><option value="1">Rauhallinen</option><option value="0">Ripeä</option><option value="2">Jatka napauttamalla</option></select></label>
 <label>Näytä kierroksen näädät<input type="checkbox" id="show"></label>
-<button class="alt" id="bLeave">Poistu pelistä</button>
-<div id="newGame"><button class="alt" id="bMenuNet">Pelaa kavereiden kanssa</button>
 <h3>Uusi peli</h3>
 <label>Pelaajia yhteensä<select id="n"><option>3</option><option>4</option><option>5</option></select></label>
 <label>Näätiä keltaisessa ysissä<select id="y1"><option>1</option><option>3</option></select></label>
 <label>Näätiä vihreässä ysissä<select id="y2"><option>1</option><option>3</option></select></label>
 <label>Näätiä sinisessä ysissä<select id="y3"><option>1</option><option>3</option></select></label>
-<button class="go" id="bNew">Aloita uusi peli</button></div>
+<button class="go" id="bNew">Aloita uusi peli</button>
 <button class="alt" data-x>Takaisin peliin</button>
 <p class="fine" id="stats" style="margin:14px 0 0"></p></dialog>
-
-<dialog id="dNet"><h2>Pelaa kavereiden kanssa</h2>
-<p id="netMsg" role="alert" hidden></p>
-<div id="netJoin"><form id="joinForm"><label>Nimesi<input id="netName" maxlength="14" autocomplete="off"></label>
-<button class="go" id="bJoin">Liity peliin</button></form>
-<button class="alt" data-x>Pelaa yksin botteja vastaan</button></div>
-<div id="netRoom" hidden><p id="netState" role="status"></p>
-<div id="netList"></div>
-<button class="alt" id="bLeaveRoom">Poistu pelistä</button></div></dialog>
 
 <dialog id="dScore"><h2 id="scoreT"></h2><p id="scoreP"></p><div id="scoreTab" style="display:grid;gap:6px"></div><button class="go" id="bNext"></button></dialog>
 
@@ -407,11 +392,9 @@ const THEMES=[
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),BOTS=['Sinä','Ricardo','Jari L','Tenho','Heikki J'],SUITS=['punainen','keltainen','vihreä','sininen'],ABL=['punaista','keltaista','vihreää','sinistä'],AT=['#b45cff','#ff8a1f','#12b8d6','#ff4fb0','#7f8cff'];
+const $=i=>document.getElementById(i),NAMES=['Sinä','Ricardo','Jari L','Tenho','Heikki J'],SUITS=['punainen','keltainen','vihreä','sininen'],ABL=['punaista','keltaista','vihreää','sinistä'],AT=['#b45cff','#ff8a1f','#12b8d6','#ff4fb0','#7f8cff'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('naata-'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('naata-'+k,JSON.stringify(v))}catch{}};
-let NAMES=BOTS,net=null,solo=null; // net on tyhjä yksinpelissä
-const keep=()=>{if(!net)save('game',g)};
 const old=load('game',null);
 let cfg={n:4,level:100,nines:[5,1,3,3],pace:1,show:true,look:'yohehku',...load('cfg',{})},stats=load('stats',{games:0,wins:0,sum:0}),g=old||newGame(cfg.n,cfg.level,cfg.nines),timer,T0,busy=false,geo;
 // Vaikeustaso: normaali (oletus) on vastustajien taso 100, helppo on EASY
@@ -423,7 +406,7 @@ const ava=p=>`<div class="ava" style="--at:${AT[p]}"><svg aria-hidden="true"><us
 function face(c){const n=skunks(c,g.nines),m=`<svg aria-hidden="true"><use href="#${T0[4]}${suit(c)}"/></svg>`;
   return`<strong>${rank(c)}</strong><span class="tag">${m}${n?sk()+(n>1?n:''):''}</span>${T0[0]==='kangas'&&n?`<span class="art suitart">${m}</span>`:''}<span class="art ${n?'a'+n:'suitart'}">${n?sk().repeat(n):m}</span>`}
 const label=c=>SUITS[suit(c)]+' '+rank(c)+(skunks(c,g.nines)?', '+num(skunks(c,g.nines)):'');
-const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(()=>!net&&(document.querySelector('dialog[open]')||document.body.classList.contains('home'))?later(f,300):f(),ms)};
+const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(()=>document.querySelector('dialog[open]')||document.body.classList.contains('home')?later(f,300):f(),ms)};
 const tf=(x,y,r=0,s=1)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
 
 /* Mitat: pöytä, istumapaikat ja lyöntipaikat lasketaan ruudun koosta */
@@ -462,7 +445,7 @@ function put(t,from){
   if(from&&!still)e.animate([{transform:from},{transform:slot(t.p)}],{duration:cfg.pace==0?240:380,easing:'cubic-bezier(.2,.85,.3,1.08)'});
 }
 function hand(deal){
-  const H=g.hands[0],live=g.phase==='play'&&g.turn===0&&!busy&&!net?.lost,L=live?legal(H,g.trick):H,{hw,W}=geo,box=$('hand'),A=W-24,hh=box.clientHeight;
+  const H=g.hands[0],live=g.phase==='play'&&g.turn===0&&!busy,L=live?legal(H,g.trick):H,{hw,W}=geo,box=$('hand'),A=W-24,hh=box.clientHeight;
   const two=H.length>5,k=two?Math.ceil(H.length/2):H.length;
   box.querySelectorAll('.card').forEach(e=>{if(!H.includes(+e.dataset.c))e.remove()});
   H.forEach((c,i)=>{
@@ -474,12 +457,11 @@ function hand(deal){
     e.className=`card c${suit(c)} ${L.includes(c)?'ok':'no'}`;e.setAttribute('aria-disabled',!live||!L.includes(c));
     e.style.cssText=`width:${hw}px;z-index:${i};transform:${to}`});
 }
-const isOff=p=>!!net&&!!net.off?.[p];
 function draw(deal){
   const live=g.phase==='play';
   $('round').innerHTML=`<span>Kierros ${g.round}/6<br>${[1,2,3,4,5,6].map(i=>`<i class="${i<=g.round?'on':''}"></i>`).join('')}</span>`;
   document.querySelectorAll('.seat').forEach(e=>{const p=+e.dataset.s,n=g.hands[p].length;
-    e.classList.toggle('turn',live&&g.turn===p);e.classList.toggle('off',isOff(p));e.querySelector('.pts').innerHTML=pts(p);
+    e.classList.toggle('turn',live&&g.turn===p);e.querySelector('.pts').innerHTML=pts(p);
     const b=e.querySelector('.backs');while(b.children.length>n)b.lastChild.remove();while(b.children.length<n)b.insertAdjacentHTML('beforeend','<i class="back"></i>');
     [...b.children].forEach((x,i)=>x.style.transform=`rotate(${(i-(n-1)/2)*Math.min(9,70/n)}deg)`)});
   $('me').classList.toggle('turn',live&&g.turn===0);$('mypts').innerHTML=pts(0);
@@ -487,36 +469,29 @@ function draw(deal){
   document.querySelectorAll('.played').forEach(e=>e.classList.toggle('win',+e.dataset.p===w));
   hand(deal);
   let m='';
-  if(g.phase==='trick')m=(w?NAMES[w]+' vie tikin':'Sinä viet tikin')+(cfg.pace==2&&!net?'. Jatka napauttamalla.':'');
+  if(g.phase==='trick')m=(w?NAMES[w]+' vie tikin':'Sinä viet tikin')+(cfg.pace==2?'. Jatka napauttamalla.':'');
   else if(live&&g.turn===0)m=g.trick.length?'Sinun vuorosi':g.hands[0].includes(START)?'Aloita sinisellä kakkosella':'Sinä aloitat tikin';
-  else if(live)m=NAMES[g.turn]+(isOff(g.turn)?': yhteys poikki, botti auttaa pian':' miettii…');
-  if(net?.lost)m='Yhteys katkesi. Yhdistetään…';
+  else if(live)m=NAMES[g.turn]+' miettii…';
   $('msg').textContent=m;
 }
-const from=p=>{const[x,y]=geo.seats[p];return tf(x-geo.cw/2,y-geo.ch/2,p%2?-30:30,.35)};
-function bring(p,c){play(g,c);put({p,c},from(p))}
 function step(deal){
-  clearTimeout(timer);keep();draw(deal);
+  clearTimeout(timer);save('game',g);draw(deal);
   if(g.phase==='round'||g.phase==='over')return score();
-  if(net)return; // palvelin vie moninpeliä eteenpäin
   if(g.phase==='trick'){if(cfg.pace!=2)later(next,cfg.pace==1?1700:750)}
-  else if(g.turn!==0){
-    later(()=>{bring(g.turn,botMove(g));step()},(cfg.pace==0?280:720)+(deal?700:0))}
+  else if(g.turn!==0)later(()=>{const p=g.turn,c=botMove(g),[x,y]=geo.seats[p];play(g,c);put({p,c},tf(x-geo.cw/2,y-geo.ch/2,p%2?-30:30,.35));step()},(cfg.pace==0?280:720)+(deal?700:0));
 }
-function next(){if(g.phase==='trick'&&!busy)collect(()=>endTrick(g))}
-// Tikki lentää voittajalle, minkä jälkeen after vaihtaa pelitilan
-function collect(after){
-  const N=net;clearTimeout(timer);busy=true;
+function next(){
+  if(g.phase!=='trick'||busy)return;clearTimeout(timer);busy=true;
   const w=winner(g.trick),s=g.trick.reduce((a,t)=>a+skunks(t.c,g.nines),0),[x,y]=geo.seats[w],d=still?0:cfg.pace==0?260:420;
   document.querySelectorAll('.played').forEach((e,i)=>{e.classList.remove('win');if(d)e.animate([{transform:e.style.transform},{transform:tf(x-geo.cw/2,y-geo.ch/2,(i-1)*25,.25),opacity:.3}],{duration:d,easing:'ease-in',fill:'forwards'})});
   setTimeout(()=>{
-    if(net!==N)return;$('pile').innerHTML='';busy=false;after();
+    $('pile').innerHTML='';busy=false;endTrick(g);
     if(s){const q=document.createElement('div');q.className='pop';q.innerHTML=sk()+'+'+s;$('stage').append(q);
       const X=Math.max(8,Math.min(geo.W-90,x-40)),Y=w?y-30:geo.H-50;q.style.transform=tf(X,Y);
       if(!still)q.animate([{transform:tf(X,Y+20,0,.4),opacity:0},{transform:tf(X,Y-6,0,1.15),opacity:1,offset:.25},{transform:tf(X,Y,0,1),opacity:1,offset:.75},{transform:tf(X,Y-28),opacity:0}],{duration:1300});setTimeout(()=>q.remove(),1280);
       const h=w?document.querySelector(`[data-s="${w}"]`):$('me');h.classList.add('hurt');setTimeout(()=>h.classList.remove('hurt'),550)}
-    if(g.phase==='over'&&!net){stats.games++;stats.sum+=g.totals[0];if(g.totals[0]===Math.min(...g.totals)){stats.wins++}save('stats',stats)}
-    step();drain()},d);
+    if(g.phase==='over'){stats.games++;stats.sum+=g.totals[0];if(g.totals[0]===Math.min(...g.totals)){stats.wins++}save('stats',stats)}
+    step()},d);
 }
 function score(){
   const over=g.phase==='over',min=Math.min(...g.totals),win=g.totals.filter(x=>x===min).length,ord=g.totals.map((_,i)=>i).sort((a,b)=>g.totals[a]-g.totals[b]);
@@ -529,16 +504,16 @@ function score(){
 const begin=()=>{busy=false;build();step(true)};
 const fresh=()=>{g=newGame(cfg.n,cfg.level,cfg.nines)};
 function enter(){document.body.classList.remove('home');build();step(true)}
-function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.';}
+function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.'}
 $('bPlay').onclick=enter;
-$('bNext').onclick=()=>{if(net)return api('jatka',{id:g.id,round:g.round}).catch(()=>{});$('dScore').close();if(g.phase==='over')fresh();else{g.round++;newRound(g)}begin()};
+$('bNext').onclick=()=>{$('dScore').close();if(g.phase==='over')fresh();else{g.round++;newRound(g)}begin()};
 $('dScore').addEventListener('cancel',e=>e.preventDefault());
 $('hand').onclick=e=>{
-  const b=e.target.closest('[data-c]');if(!b||busy||net?.lost||g.phase!=='play'||g.turn!==0)return;const c=+b.dataset.c;
+  const b=e.target.closest('[data-c]');if(!b||busy||g.phase!=='play'||g.turn!==0)return;const c=+b.dataset.c;
   if(!legal(g.hands[0],g.trick).includes(c)){b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),320);$('msg').textContent=g.trick.length?`Nyt pelataan ${ABL[suit(g.trick[0].c)]}`:'Aloita sinisellä kakkosella';return}
   const r=b.getBoundingClientRect(),q=$('stage').getBoundingClientRect(),k=geo.hw/geo.cw;
-  play(g,c);put({p:0,c},tf(r.x+r.width/2-q.x-geo.cw/2,r.y+r.height/2-q.y-geo.ch/2,0,k));if(net){draw();send(net.sent={id:g.id,round:g.round,at:g.played.length-1,c})}else step()};
-$('stage').onclick=()=>{if(!net)next()};
+  play(g,c);put({p:0,c},tf(r.x+r.width/2-q.x-geo.cw/2,r.y+r.height/2-q.y-geo.ch/2,0,k));step()};
+$('stage').onclick=next;
 addEventListener('resize',()=>{if(!document.body.classList.contains('home')){layout();hand()}});
 $('strip').innerHTML=THEMES.map(t=>`<button data-l="${t[0]}"><img src="${THUMBS[t[0]]||''}" alt="">${t[1]}</button>`).join('');
 $('strip').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;cfg.look=b.dataset.l;save('cfg',cfg);look(cfg.look);b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});if(!document.body.classList.contains('home')&&!busy){build();draw()}};
@@ -546,94 +521,14 @@ $('bLooks').onclick=$('bHomeLooks').onclick=()=>{$('looks').hidden=false;documen
 $('bLooksOk').onclick=()=>{$('looks').hidden=true};
 $('bRules').onclick=$('bHelp').onclick=$('bHomeRules').onclick=()=>{$('dMenu').close();$('dRules').showModal();$('dRules').scrollTop=0};
 $('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','pace'])$(k).value=cfg[k];for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;$('diff').value=cfg.easy?1:0;
-  $('bLeave').hidden=!net;$('newGame').hidden=!!net;$('diff').parentNode.hidden=!!net;$('stats').hidden=!!net;
   $('stats').textContent=stats.games?`Pelejä ${stats.games}, voittoja ${stats.wins}, näätiä keskimäärin ${(stats.sum/stats.games).toFixed(1).replace('.',',')} pelissä.`:'Pelitilastosi ilmestyvät tähän ensimmäisen pelin jälkeen.';
   $('dMenu').showModal()};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('diff').onchange=e=>{cfg.easy=e.target.value==='1';setLevel();save('cfg',cfg);keep()};
+$('diff').onchange=e=>{cfg.easy=e.target.value==='1';setLevel();save('cfg',cfg);save('game',g)};
 $('pace').onchange=e=>{cfg.pace=+e.target.value;save('cfg',cfg);if(!document.body.classList.contains('home')&&!busy)step()};
 $('show').onchange=e=>{cfg.show=e.target.checked;save('cfg',cfg);if(!document.body.classList.contains('home'))draw()};
 $('bNew').onclick=()=>{cfg.n=+$('n').value;cfg.nines=[5,1,2,3].map((x,i)=>i?+$('y'+i).value:5);save('cfg',cfg);$('dMenu').close();clearTimeout(timer);fresh();document.body.classList.remove('home');begin()};
-
-/* Moninpeli: läppärin palvelin (palvelin/server.py) jakaa kortit, tarkistaa siirrot ja lähettää kullekin vain oman kätensä.
-   Jokaisen omassa näkymässä pelaaja 0 on hän itse, joten sama pöytä toimii yksin- ja moninpelissä.
-   Painikkeet näkyvät vain, kun sivu on avattu läppärin palvelimelta (html-elementin data-net). */
-const NET='net'in document.documentElement.dataset;
-const api=async(p,d={})=>{const r=await fetch('api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:net?net.token:load('paikka',''),...d})}),m=await r.json();if(!r.ok)throw Object.assign(Error(m.virhe),{status:r.status});return m};
-const clean=s=>String(s??'').replace(/[<>&"'`]/g,'').slice(0,17);
-function joinNet(token){ // treenipeli jää talteen moninpelin ajaksi
-  clearTimeout(timer);busy=false;solo=g;keep();save('paikka',token);
-  net={token,queue:[],names:[],seen:Date.now(),beat:setInterval(beat,3000)};document.body.classList.add('home');lobby();listen();
-}
-function listen(){
-  const N=net;clearTimeout(N.retry);if(N.es)N.es.close();const es=N.es=new EventSource('api/virta?token='+encodeURIComponent(N.token));N.fresh=true;N.seen=Date.now();
-  es.onmessage=e=>{if(net===N&&N.es===es)got(JSON.parse(e.data))};
-  es.onerror=()=>{if(net!==N||N.es!==es)return;es.close();lost();clearTimeout(N.retry);N.retry=setTimeout(()=>{if(net===N)listen()},1500)};
-}
-function beat(){if(Date.now()-net.seen>10000){lost();listen()}api('ping').catch(()=>{})}
-const woke=()=>{if(net&&document.visibilityState==='visible'&&Date.now()-net.seen>4000){lost();listen()}};
-document.addEventListener('visibilitychange',woke);addEventListener('online',woke);addEventListener('pageshow',woke);
-function lost(){const N=net;if(N.lost)return;N.lost=true;if(N.started){if(!busy)draw()}else lobby()}
-function leave(msg){
-  const N=net;if(!N)return;clearInterval(N.beat);clearTimeout(N.retry);clearTimeout(timer);N.es.close();net=null;save('paikka','');
-  NAMES=BOTS;g=solo;setLevel();busy=false;
-  document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('home');home();if(msg)openNet(msg);
-}
-function got(m){
-  const N=net;N.seen=Date.now();
-  if(m.t==='ulos')return leave('Et ole enää pelissä. Voit liittyä uudelleen.');
-  if(m.t==='ping')return;
-  N.lost=false;
-  if(m.t==='lobby'){N.names=m.names.map(clean);N.me=+m.me;N.queue=[];
-    if(N.started){N.started=false;busy=false;g=solo;if($('dScore').open)$('dScore').close();if($('dMenu').open)$('dMenu').close();document.body.classList.add('home')}
-    return lobby()}
-  N.queue.push(m);if(!busy)drain();
-}
-function drain(){while(net&&net.queue.length&&!busy)show(net.queue.shift())}
-// Lähettää oman kortin, kunnes palvelin vastaa. Vastaus on ajantasainen tilanne.
-async function send(S){
-  const N=net;for(;;){
-    try{const v=await api('pelaa',{c:S.c,at:S.at});if(net!==N||N.sent!==S)return;N.sent=null;return got(v)}
-    catch(e){if(net!==N||N.sent!==S)return;if(e.status===410)return leave(e.message);await new Promise(r=>setTimeout(r,1000));if(net!==N||N.sent!==S)return}}
-}
-function show(m){
-  const N=net,o=g,num=a=>a.map(Number),first=!N.started||N.fresh,S=N.sent;
-  // Oma kortti on jo pöydällä, mutta tämä tilanne on ajalta ennen sitä: älä palauta korttia käteen.
-  if(S&&N.started&&S.id===m.id&&S.round===m.round&&m.played.length<=S.at)return;
-  const v={id:+m.id,n:+m.n,nines:num(m.nines),round:+m.round,phase:m.phase,turn:+m.turn,taken:num(m.taken),totals:num(m.totals),played:num(m.played),
-    trick:m.trick.map(t=>({p:+t.p,c:+t.c})),hands:m.left.map((k,i)=>i?Array(+k).fill(null):num(m.mine)),voids:m.left.map(()=>[0,0,0,0])};
-  NAMES=['Sinä',...m.names.slice(1).map(clean)];N.off=m.off;N.started=true;N.fresh=false;
-  if($('dNet').open)$('dNet').close();if(v.phase==='play'&&$('dScore').open)$('dScore').close();
-  const base=x=>x.played.length-x.trick.length,same=!first&&o.id===v.id&&o.round===v.round;
-  if(same&&o.phase==='trick'&&!v.trick.length&&o.played.length===v.played.length)return collect(()=>{g=v});
-  if(same&&v.played.length<o.played.length)return; // vanhentunut
-  g=v;
-  if(same&&base(o)===base(v)&&o.trick.every((t,i)=>t.c===v.trick[i]?.c)){
-    document.querySelectorAll('.seat').forEach(e=>e.querySelector('.plate b').textContent=NAMES[e.dataset.s]);
-    v.trick.slice(o.trick.length).forEach(t=>put(t,from(t.p)));return step()}
-  document.body.classList.remove('home');build();step(!same&&!v.played.length);
-}
-function openNet(msg){
-  $('netMsg').textContent=msg||'';$('netMsg').hidden=!msg;$('netName').value=load('name','');
-  $('netJoin').hidden=false;$('netRoom').hidden=true;if(!$('dNet').open)$('dNet').showModal();
-}
-function lobby(){
-  const N=net;$('netMsg').hidden=$('netJoin').hidden=true;$('netRoom').hidden=false;if(!$('dNet').open)$('dNet').showModal();
-  $('netList').innerHTML=N.names.map((x,i)=>`<div class="row">${ava(i)}<b>${x}${i===N.me?' (sinä)':''}</b></div>`).join('');
-  $('netState').textContent=N.lost?'Yhteys läppäriin katkesi. Yhdistetään uudelleen…':N.names.length?'Olet mukana. Peli aloitetaan läppäriltä.':'Yhdistetään…';
-}
-$('bNet').hidden=$('bMenuNet').hidden=!NET;
-$('bNet').onclick=$('bMenuNet').onclick=()=>{$('dMenu').close();openNet()};
-$('joinForm').onsubmit=async e=>{e.preventDefault();const name=clean($('netName').value).trim(),err=t=>{$('netMsg').textContent=t;$('netMsg').hidden=false};
-  if(!name){err('Kirjoita ensin nimesi.');$('netName').focus();return}save('name',name);
-  $('bJoin').disabled=true;try{joinNet((await api('liity',{name})).token)}catch(x){err(x.status?x.message:'Läppäriin ei saada yhteyttä. Tarkista, että olet samassa wifissä.')}$('bJoin').disabled=false};
-const quit=()=>{api('poistu').catch(()=>{});leave()};
-$('bLeaveRoom').onclick=quit;
-$('bLeave').onclick=()=>{if(confirm('Poistutaanko pelistä? Botti jatkaa puolestasi.'))quit()};
-$('dNet').addEventListener('cancel',e=>{if(net)e.preventDefault()});
-
 look(cfg.look);home();
-if(NET){const t=load('paikka','');if(t)joinNet(t);else openNet()}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

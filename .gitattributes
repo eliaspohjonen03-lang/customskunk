@@ -1,3 +1,0 @@
-windows/*.ps1 text eol=crlf
-windows/*.cmd text eol=crlf
-windows/*.ico binary
