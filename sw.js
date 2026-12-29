@@ -1,5 +1,5 @@
 // Verkosta ensin, välimuistista kun verkkoa ei ole.
-const CACHE = 'naatatreeni-3';
+const CACHE = 'naatatreeni-4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

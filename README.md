@@ -4,15 +4,27 @@ Selaimessa pelattava tikkipeli, jossa yrität välttää haisunäätiä. Vastass
 
 **Pelaa:** https://eliaspohjonen03-lang.github.io/customskunk/
 
-## Moninpeli
+## Moninpeli kotiverkossa (Windows-läppäri palvelimena)
 
-1. Valitse etusivulta **Pelaa kavereiden kanssa**, kirjoita nimesi ja napauta **Luo huone**.
-2. Lähetä muille linkki tai viisikirjaiminen huonekoodi. Mukaan mahtuu 2–5 ihmistä, ja botit täyttävät tyhjät paikat.
-3. Napauta **Aloita peli**, kun kaikki ovat mukana.
+Läppäri jakaa kortit, ja jokainen pelaa omalla puhelimellaan selaimessa. Mitään ei lähetetä internetiin, eikä puhelimiin asenneta mitään. Pelaajia on 1–5, ja botit täyttävät tyhjät paikat.
 
-Huoneen luojan pitää pitää peli auki koko ajan, koska hänen puhelimensa jakaa kortit. Jos jonkun yhteys katkeaa, botti pelaa hänen puolestaan, kunnes hän palaa. Etusivun **Palaa huoneeseen** -painike jatkaa kesken jäänyttä peliä.
+**Asennus (kerran)**
+1. Tarvitset Python 3.8:n tai uudemman. Jos MonopoliPay toimii läppärillä, Python on jo valmiina. Muuten: https://www.python.org/downloads/ (rastita **Add python.exe to PATH**).
+2. Lataa https://github.com/eliaspohjonen03-lang/customskunk/archive/refs/heads/main.zip
+3. Napsauta ZIPiä hiiren oikealla, valitse **Ominaisuudet**, rastita **Poista esto** ja paina OK.
+4. Pura ZIP ja siirrä kansio `customskunk-main` pysyvään paikkaan, esimerkiksi omaan käyttäjäkansioosi.
+5. Halutessasi tuplaklikkaa `windows\luo-pikakuvake.cmd`, niin saat pikakuvakkeen työpöydälle.
 
-Moninpeli tarvitsee netin, mutta puhelinten ei tarvitse olla samassa verkossa. Viestit kulkevat salattuina julkisten MQTT-välityspalvelinten kautta (EMQX, HiveMQ ja Mosquitto). Ne ovat ilmaisia, eikä niiden toiminnalle ole takuuta, joten peli käyttää kaikkia kolmea yhtä aikaa.
+**Pelaaminen**
+1. Yhdistä läppäri ja puhelimet samaan wifiin. Jos koti-wifi estää laitteiden väliset yhteydet, käytä puhelimen hotspotia.
+2. Tuplaklikkaa `windows\Haisunaata.cmd` ja vastaa **Kyllä**, kun Windows kysyy lupaa. Palomuuriin avataan portti 3200 vain pelin ajaksi, vain yksityisissä verkoissa ja vain samassa verkossa oleville laitteille.
+3. Selaimeen aukeaa läppärin näyttö. Muut skannaavat QR-koodin ja kirjoittavat nimensä.
+4. Paina **Aloita peli**. Voit itse pelata puhelimella tai samalla läppärillä.
+5. Lopuksi paina **Sulje ohjelma**. Palomuurin aukko sulkeutuu samalla.
+
+Jos puhelimen yhteys katkeaa, botti pelaa sen puolesta, kunnes puhelin palaa. Jos läppäri sammuu, peli jatkuu samasta kohdasta, kun ohjelma käynnistetään uudelleen.
+
+Linux ja Mac: `python3 palvelin/server.py`. Testit: `python3 palvelin/testit.py`.
 
 ## Asennus puhelimeen
 

@@ -196,9 +196,7 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
 .row b{flex:1;text-align:left}.row span{color:var(--soft);font-size:15px}.row strong{font-size:24px;min-width:2.200ch;text-align:right}
 .row.first{background:color-mix(in srgb,var(--accent) 20%,transparent);outline:2px solid var(--accent)}
 input:not([type]){font:inherit;width:58%;min-height:46px;background:var(--solid);color:var(--text);border:1px solid var(--soft);border-radius:min(var(--rad),12px);padding:0 12px}
-#netCode{text-transform:uppercase;letter-spacing:.2em}
 #netMsg{padding:10px 12px;border-radius:min(var(--rad),12px);outline:2px solid var(--accent)}
-#roomCode{font:400 48px/1.1 var(--disp),sans-serif;letter-spacing:.14em;text-align:center;margin:0 0 6px;user-select:all;-webkit-user-select:all}
 button:disabled{opacity:.5}[hidden]{display:none!important}
 .seat.off{opacity:.45}
 .fine{font-size:14px;color:var(--soft)}
@@ -238,7 +236,7 @@ button:disabled{opacity:.5}[hidden]{display:none!important}
 <div id="me"><div class="ava" style="--at:#b45cff"><svg aria-hidden="true"><use href="#hlo"/></svg></div><div><b>Sinä</b><div class="pts" id="mypts"></div></div><div id="msg" role="status"></div></div>
 <div id="hand"></div>
 </div>
-<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Varo haisunäätää</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="go" id="bBack" hidden></button><button class="alt" id="bNet">Pelaa kavereiden kanssa</button><button class="alt" id="bHomeRules">Säännöt</button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset</button></main>
+<main id="home"><div class="hero"><svg aria-hidden="true"><use id="heroUse"/></svg></div><h1>Varo haisunäätää</h1><p id="homeP"></p><button class="go" id="bPlay"></button><button class="alt" id="bNet">Pelaa kavereiden kanssa</button><button class="alt" id="bHomeRules">Säännöt</button><button class="alt" id="bHomeLooks">Vaihda ulkoasu</button><button class="alt" id="bHomeMenu">Asetukset</button></main>
 <section id="looks" aria-label="Ulkoasun valinta" hidden><div><b id="lookName"></b><button id="bLooksOk">Valmis</button></div><div id="strip"></div></section>
 <dialog id="dRules"><h2>Säännöt</h2>
 <p><b>Tavoite:</b> kerää mahdollisimman vähän haisunäätiä. Kuuden kierroksen jälkeen vähiten näätiä kerännyt voittaa.</p>
@@ -256,7 +254,7 @@ button:disabled{opacity:.5}[hidden]{display:none!important}
 <label>Vaikeustaso<select id="diff"><option value="0">Normaali</option><option value="1">Helppo</option></select></label>
 <label>Tahti<select id="pace"><option value="1">Rauhallinen</option><option value="0">Ripeä</option><option value="2">Jatka napauttamalla</option></select></label>
 <label>Näytä kierroksen näädät<input type="checkbox" id="show"></label>
-<button class="alt" id="bLeave">Poistu huoneesta</button>
+<button class="alt" id="bLeave">Poistu pelistä</button>
 <div id="newGame"><button class="alt" id="bMenuNet">Pelaa kavereiden kanssa</button>
 <h3>Uusi peli</h3>
 <label>Pelaajia yhteensä<select id="n"><option>3</option><option>4</option><option>5</option></select></label>
@@ -269,20 +267,12 @@ button:disabled{opacity:.5}[hidden]{display:none!important}
 
 <dialog id="dNet"><h2>Pelaa kavereiden kanssa</h2>
 <p id="netMsg" role="alert" hidden></p>
-<div id="netJoin"><p>Jokainen pelaa omalla puhelimellaan. Yksi luo huoneen, muut liittyvät koodilla.</p>
-<label>Nimesi<input id="netName" maxlength="14" autocomplete="off"></label>
-<button class="go" id="bHost">Luo huone</button>
-<form id="joinForm"><h3>Liity huoneeseen</h3>
-<label>Huonekoodi<input id="netCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-<button class="go">Liity</button></form>
-<button class="alt" data-x>Takaisin</button></div>
-<div id="netRoom" hidden><p style="text-align:center;margin:0">Huonekoodi</p><p id="roomCode"></p>
-<p id="netState" role="status"></p>
-<button class="alt" id="bShare" style="margin:0 0 10px">Jaa linkki</button>
+<div id="netJoin"><form id="joinForm"><label>Nimesi<input id="netName" maxlength="14" autocomplete="off"></label>
+<button class="go" id="bJoin">Liity peliin</button></form>
+<button class="alt" data-x>Pelaa yksin botteja vastaan</button></div>
+<div id="netRoom" hidden><p id="netState" role="status"></p>
 <div id="netList"></div>
-<div id="netHost"><label>Pelaajia yhteensä<select id="netN"><option>3</option><option>4</option><option>5</option></select></label>
-<button class="go" id="bStart">Aloita peli</button></div>
-<button class="alt" id="bLeaveRoom">Poistu huoneesta</button></div></dialog>
+<button class="alt" id="bLeaveRoom">Poistu pelistä</button></div></dialog>
 
 <dialog id="dScore"><h2 id="scoreT"></h2><p id="scoreP"></p><div id="scoreTab" style="display:grid;gap:6px"></div><button class="go" id="bNext"></button></dialog>
 
@@ -484,7 +474,7 @@ function hand(deal){
     e.className=`card c${suit(c)} ${L.includes(c)?'ok':'no'}`;e.setAttribute('aria-disabled',!live||!L.includes(c));
     e.style.cssText=`width:${hw}px;z-index:${i};transform:${to}`});
 }
-const isOff=p=>!!net&&(net.host?!net.seats[p].on&&!net.seats[p].bot:!!net.off?.[p]);
+const isOff=p=>!!net&&!!net.off?.[p];
 function draw(deal){
   const live=g.phase==='play';
   $('round').innerHTML=`<span>Kierros ${g.round}/6<br>${[1,2,3,4,5,6].map(i=>`<i class="${i<=g.round?'on':''}"></i>`).join('')}</span>`;
@@ -506,13 +496,12 @@ function draw(deal){
 const from=p=>{const[x,y]=geo.seats[p];return tf(x-geo.cw/2,y-geo.ch/2,p%2?-30:30,.35)};
 function bring(p,c){play(g,c);put({p,c},from(p))}
 function step(deal){
-  clearTimeout(timer);keep();draw(deal);if(net?.host)broadcast();
+  clearTimeout(timer);keep();draw(deal);
   if(g.phase==='round'||g.phase==='over')return score();
-  if(net&&!net.host)return;
-  if(g.phase==='trick'){if(net||cfg.pace!=2)later(next,cfg.pace!=0?1700:750)}
+  if(net)return; // palvelin vie moninpeliä eteenpäin
+  if(g.phase==='trick'){if(cfg.pace!=2)later(next,cfg.pace==1?1700:750)}
   else if(g.turn!==0){
-    const s=net&&net.seats[g.turn];if(s&&s.on)return; // ihmisen vuoro toisella puhelimella
-    later(()=>{bring(g.turn,botMove(g));step()},s&&!s.bot?Math.max(720,GRACE-(Date.now()-s.offAt)):(cfg.pace==0?280:720)+(deal?700:0))}
+    later(()=>{bring(g.turn,botMove(g));step()},(cfg.pace==0?280:720)+(deal?700:0))}
 }
 function next(){if(g.phase==='trick'&&!busy)collect(()=>endTrick(g))}
 // Tikki lentää voittajalle, minkä jälkeen after vaihtaa pelitilan
@@ -535,22 +524,20 @@ function score(){
   $('scoreP').textContent=over?`Sait kuudella kierroksella ${num(g.totals[0])}.`:`Sait tällä kierroksella ${num(g.taken[0])}.`;
   $('scoreTab').innerHTML=ord.map(p=>`<div class="row ${g.totals[p]===min?'first':''}">${ava(p)}<b>${NAMES[p]}</b><span>+${g.taken[p]}</span><strong>${g.totals[p]}</strong></div>`).join('');
   $('bNext').textContent=over?'Pelaa uudestaan':'Jaa seuraava kierros';
-  const wait=net&&!net.host;$('bNext').disabled=!!wait;if(wait)$('bNext').textContent=over?'Odotetaan uutta peliä':'Odotetaan jakoa: '+net.hostName;
   if(!$('dScore').open)setTimeout(()=>{if(!$('dScore').open&&(g.phase==='round'||g.phase==='over'))$('dScore').showModal()},still?0:700);
 }
 const begin=()=>{busy=false;build();step(true)};
-const fresh=()=>{if(net)return netGame();g=newGame(cfg.n,cfg.level,cfg.nines)};
+const fresh=()=>{g=newGame(cfg.n,cfg.level,cfg.nines)};
 function enter(){document.body.classList.remove('home');build();step(true)}
-function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.';
-  const r=room();$('bBack').hidden=!r;if(r)$('bBack').textContent='Palaa huoneeseen '+r.code}
+function home(){const mid=g.round>1||g.played.length>0;$('bPlay').textContent=mid?'Jatka peliä':'Pelaa';$('homeP').textContent=mid?`Kesken: kierros ${g.round}/6, sinulla ${num(g.totals[0])}`:'Vältä haisunäätiä, päihitä vastustajat.';}
 $('bPlay').onclick=enter;
-$('bNext').onclick=()=>{$('dScore').close();if(g.phase==='over')fresh();else{g.round++;newRound(g)}begin()};
+$('bNext').onclick=()=>{if(net)return api('jatka',{id:g.id,round:g.round}).catch(()=>{});$('dScore').close();if(g.phase==='over')fresh();else{g.round++;newRound(g)}begin()};
 $('dScore').addEventListener('cancel',e=>e.preventDefault());
 $('hand').onclick=e=>{
   const b=e.target.closest('[data-c]');if(!b||busy||net?.lost||g.phase!=='play'||g.turn!==0)return;const c=+b.dataset.c;
   if(!legal(g.hands[0],g.trick).includes(c)){b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),320);$('msg').textContent=g.trick.length?`Nyt pelataan ${ABL[suit(g.trick[0].c)]}`:'Aloita sinisellä kakkosella';return}
   const r=b.getBoundingClientRect(),q=$('stage').getBoundingClientRect(),k=geo.hw/geo.cw;
-  play(g,c);put({p:0,c},tf(r.x+r.width/2-q.x-geo.cw/2,r.y+r.height/2-q.y-geo.ch/2,0,k));if(net&&!net.host){net.sent={id:g.id,round:g.round,at:g.played.length-1,c,t:Date.now(),t0:Date.now()};tx(net.conn,{t:'play',c});draw()}else step()};
+  play(g,c);put({p:0,c},tf(r.x+r.width/2-q.x-geo.cw/2,r.y+r.height/2-q.y-geo.ch/2,0,k));if(net){draw();send(net.sent={id:g.id,round:g.round,at:g.played.length-1,c})}else step()};
 $('stage').onclick=()=>{if(!net)next()};
 addEventListener('resize',()=>{if(!document.body.classList.contains('home')){layout();hand()}});
 $('strip').innerHTML=THEMES.map(t=>`<button data-l="${t[0]}"><img src="${THUMBS[t[0]]||''}" alt="">${t[1]}</button>`).join('');
@@ -559,7 +546,7 @@ $('bLooks').onclick=$('bHomeLooks').onclick=()=>{$('looks').hidden=false;documen
 $('bLooksOk').onclick=()=>{$('looks').hidden=true};
 $('bRules').onclick=$('bHelp').onclick=$('bHomeRules').onclick=()=>{$('dMenu').close();$('dRules').showModal();$('dRules').scrollTop=0};
 $('bMenu').onclick=$('bHomeMenu').onclick=()=>{for(const k of['n','pace'])$(k).value=cfg[k];for(const i of[1,2,3])$('y'+i).value=cfg.nines[i];$('show').checked=cfg.show;$('diff').value=cfg.easy?1:0;
-  $('bLeave').hidden=!net;$('newGame').hidden=!!net;$('diff').parentNode.hidden=!!net&&!net.host;$('stats').hidden=!!net;
+  $('bLeave').hidden=!net;$('newGame').hidden=!!net;$('diff').parentNode.hidden=!!net;$('stats').hidden=!!net;
   $('stats').textContent=stats.games?`Pelejä ${stats.games}, voittoja ${stats.wins}, näätiä keskimäärin ${(stats.sum/stats.games).toFixed(1).replace('.',',')} pelissä.`:'Pelitilastosi ilmestyvät tähän ensimmäisen pelin jälkeen.';
   $('dMenu').showModal()};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -568,216 +555,85 @@ $('pace').onchange=e=>{cfg.pace=+e.target.value;save('cfg',cfg);if(!document.bod
 $('show').onchange=e=>{cfg.show=e.target.checked;save('cfg',cfg);if(!document.body.classList.contains('home'))draw()};
 $('bNew').onclick=()=>{cfg.n=+$('n').value;cfg.nines=[5,1,2,3].map((x,i)=>i?+$('y'+i).value:5);save('cfg',cfg);$('dMenu').close();clearTimeout(timer);fresh();document.body.classList.remove('home');begin()};
 
-/* Moninpeli: huoneen luojan puhelin jakaa kortit, tarkistaa siirrot ja lähettää kullekin vain sen, mitä hän saa nähdä.
-   Jokaisen omassa näkymässä pelaaja 0 on hän itse, joten sama pöytä toimii yksin- ja moninpelissä. */
-const ABC='ABCDEFGHJKLMNPRSTUVWXYZ',GRACE=12000,ROOMTTL=6*36e5;
-const newCode=()=>Array.from({length:5},()=>pick(ABC)).join('');
-const clean=s=>String(s??'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
-const tx=(c,m)=>{if(c)c.send(m)};
-const token=load('token',null)||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');save('token',token);
-const room=()=>{const r=load('room',null);return r&&Date.now()-r.at<ROOMTTL?r:null};
-let lock;
-/* Viestit kulkevat julkisten MQTT-välityspalvelinten kautta tavallisella salatulla nettiyhteydellä, joten
-   puhelinten ei tarvitse olla samassa verkossa. Jokainen viesti lähtee kaikille palvelimille, ja vastaanottaja
-   käyttää ensimmäisen kopion. Sisältö salataan huonekoodista johdetulla avaimella. */
-const RELAYS=globalThis.RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-const enc=new TextEncoder(),dec=new TextDecoder(),hex=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
-const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
-const mstr=t=>{const b=enc.encode(t);return cat([b.length>>8,b.length&255],b)};
-const packet=(h,...a)=>{const b=cat(...a),l=[];let n=b.length;do{const d=n%128;n=n/128|0;l.push(n?d|128:d)}while(n);return cat([h],l,b)};
-async function relay(code,isHost,onmsg,onstate){
-  const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('varo-haisunaataa-1'),iterations:200000},base,384));
-  const key=await crypto.subtle.importKey('raw',bits.slice(16),'AES-GCM',false,['encrypt','decrypt']);
-  const top='vhn/'+hex(bits.slice(0,16))+'/',id=isHost?'h':hex(crypto.getRandomValues(new Uint8Array(8))),mine=top+id,seen={};
-  let dead=false,seq=0,out=Promise.resolve(),inn=Promise.resolve();const links=RELAYS.map(url=>({url,up:false,wait:1000}));
-  const open=L=>{
-    if(dead)return;let buf=new Uint8Array(0),ws;L.up=false;L.rx=Date.now();
-    try{ws=L.ws=new WebSocket(L.url,'mqtt')}catch{return}
-    ws.binaryType='arraybuffer';
-    ws.onopen=()=>ws.send(packet(0x10,mstr('MQTT'),[4,2,0,60],mstr('vhn'+hex(crypto.getRandomValues(new Uint8Array(8))))));
-    ws.onmessage=e=>{
-      if(L.ws!==ws)return;L.rx=Date.now();buf=cat(buf,new Uint8Array(e.data));
-      for(;;){
-        let n=0,k=1,m=1;for(;;k++,m*=128){if(k>=buf.length)return;n+=(buf[k]&127)*m;if(!(buf[k]&128))break}
-        k++;if(buf.length<k+n)return;const h=buf[0]>>4,b=buf.slice(k,k+n);buf=buf.slice(k+n);
-        if(h===2){if(b[1])ws.close();else ws.send(packet(0x82,[0,1],mstr(mine),[0]))}
-        if(h===9&&b[2]<128){L.up=true;L.wait=1000;onstate()}
-        if(h===3){const d=b.slice(2+(b[0]<<8|b[1]));inn=inn.then(()=>take(d)).catch(()=>{})}
-      }};
-    ws.onclose=()=>{if(L.ws!==ws)return;L.ws=null;L.up=false;onstate();setTimeout(()=>{if(!L.ws)open(L)},L.wait);L.wait=Math.min(L.wait*2,8000)};
-  };
-  const take=async d=>{
-    const m=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));
-    if(dead||m.i<=(seen[m.f]||0))return;seen[m.f]=m.i;onmsg(m.m,m.f)};
-  const redo=L=>{const w=L.ws;L.ws=null;L.up=false;if(w)w.close();open(L)};
-  const tick=setInterval(()=>links.forEach(L=>{if(!L.ws)return;if(Date.now()-L.rx>25000)redo(L);else if(L.up&&L.ws.readyState===1)L.ws.send(new Uint8Array([0xc0,0]))}),8000);
-  links.forEach(open);
-  return{up:()=>links.some(L=>L.up),
-    send(to,m){seq=Math.max(seq+1,Date.now());const t=enc.encode(JSON.stringify({f:id,i:seq,m}));
-      out=out.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,t)),q=packet(0x30,mstr(top+to),iv,d);
-        for(const L of links)if(L.up&&L.ws.readyState===1)L.ws.send(q)}).catch(()=>{})},
-    wake(){links.forEach(L=>{if(Date.now()-L.rx>10000)redo(L)})},
-    close(){out.finally(()=>setTimeout(()=>{dead=true;clearInterval(tick);links.forEach(L=>{const w=L.ws;L.ws=null;if(w)w.close()})},300))}};
+/* Moninpeli: läppärin palvelin (palvelin/server.py) jakaa kortit, tarkistaa siirrot ja lähettää kullekin vain oman kätensä.
+   Jokaisen omassa näkymässä pelaaja 0 on hän itse, joten sama pöytä toimii yksin- ja moninpelissä.
+   Painikkeet näkyvät vain, kun sivu on avattu läppärin palvelimelta (html-elementin data-net). */
+const NET='net'in document.documentElement.dataset;
+const api=async(p,d={})=>{const r=await fetch('api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:net?net.token:load('paikka',''),...d})}),m=await r.json();if(!r.ok)throw Object.assign(Error(m.virhe),{status:r.status});return m};
+const clean=s=>String(s??'').replace(/[<>&"'`]/g,'').slice(0,17);
+function joinNet(token){ // treenipeli jää talteen moninpelin ajaksi
+  clearTimeout(timer);busy=false;solo=g;keep();save('paikka',token);
+  net={token,queue:[],names:[],seen:Date.now(),beat:setInterval(beat,3000)};document.body.classList.add('home');lobby();listen();
 }
-async function awake(){try{if(net&&document.visibilityState==='visible'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
-
-function begin2(N){ // siirry huoneeseen: treenipeli jää talteen
-  clearTimeout(timer);busy=false;solo=g;keep();net=N;N.queue=[];document.body.classList.add('home');
-  N.beat=setInterval(beat,3000);N.last=Date.now();awake();lobby();
-  relay(N.code,N.host,(m,f)=>{if(net===N&&m)N.host?heard(m,f):got(m)},()=>{if(net===N)linkState()}).then(b=>{
-    if(net!==N)return b.close();N.bus=b;N.conn=N.host?null:{send:m=>b.send('h',m)};linkState();
-  },()=>{if(net===N)leave('Moninpeliä ei voitu avata tässä selaimessa.')});
+function listen(){
+  const N=net;clearTimeout(N.retry);if(N.es)N.es.close();const es=N.es=new EventSource('api/virta?token='+encodeURIComponent(N.token));N.fresh=true;N.seen=Date.now();
+  es.onmessage=e=>{if(net===N&&N.es===es)got(JSON.parse(e.data))};
+  es.onerror=()=>{if(net!==N||N.es!==es)return;es.close();lost();clearTimeout(N.retry);N.retry=setTimeout(()=>{if(net===N)listen()},1500)};
 }
-function leave(msg){
-  const N=net;if(!N)return;
-  if(N.host)N.seats.forEach(s=>tx(s.conn,{t:'end'}));else tx(N.conn,{t:'bye'});
-  clearInterval(N.beat);clearTimeout(timer);net=null;if(N.bus)N.bus.close();
-  save('room',null);try{lock&&lock.release()}catch{}lock=null;
-  NAMES=BOTS;g=solo;setLevel();busy=false;
-  document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('home');home();
-  if(msg)openNet(msg);
-}
-// Kolmen sekunnin välein: luoja lähettää tilanteen uudelleen, joten hukkunut viesti korjautuu itsestään.
-function beat(){
-  const N=net,now=Date.now(),gap=now-N.last>9000;N.last=now;
-  if(N.host){
-    for(const s of N.seats.slice()){if(!s.conn)continue;if(gap)s.seen=now;else if(now-s.seen>GRACE)drop(s)}
-    if(!N.started)lobby();else if(!busy)N.seats.forEach((s,p)=>p&&tx(s.conn,view(p)));return}
-  if(gap)N.seen=Math.max(N.seen,now-6000);
-  if(N.joined){if(now-N.seen>GRACE)lost();tx(N.conn,N.lost?hi():{t:'ping'});return}
-  tx(N.conn,hi());
-  if(now-N.t0>16000)leave(N.bus&&N.bus.up()?'Huonetta '+N.code+' ei löytynyt. Tarkista koodi ja varmista, että huoneen luojalla on peli auki.':'Välityspalvelimeen ei saada yhteyttä. Tarkista netti ja yritä uudelleen.');
-}
-const hi=()=>({t:'hi',name:net.name,token});
-function linkState(){const N=net;if(!N.bus)return;const up=N.bus.up();
-  if(N.host){const was=N.open;N.open=up;if(up&&!was)keepRoom();if(!N.started)lobby()}
-  else if(up&&(!N.joined||N.lost))tx(N.conn,hi())}
-const woke=()=>{if(net&&document.visibilityState==='visible'){awake();if(net.bus)net.bus.wake()}};
-document.addEventListener('visibilitychange',woke);addEventListener('online',woke);
-
-/* Huoneen luoja */
-function heard(m,f){
-  const s=m.t==='hi'?hello(f,m):net.seats.find(x=>x.conn&&x.conn.id===f);
-  if(!s){if(m.t==='ping'||m.t==='play')net.bus.send(f,{t:'who'});return}
-  s.seen=Date.now();
-  if(m.t==='play')remote(s,m.c);
-  if(m.t==='bye'){s.conn=null;s.on=false;if(net.started){s.bot=true;s.token=null;s.name=botName();changed()}else drop(s)}
-}
-const botName=()=>BOTS.slice(1).find(b=>!net.seats.some(s=>s.name===b))||'Botti';
-const uniq=(n,me)=>{let x=n||'Pelaaja',i=2;while(net.seats.some(s=>s!==me&&s.name===x))x=(n||'Pelaaja')+' '+i++;return x};
-function hello(f,m){
-  const N=net,c={id:f,send:m=>N.bus.send(f,m)},t=String(m.token||''),name=clean(m.name);let s=t&&N.seats.slice(1).find(x=>x.token===t);
-  if(!s){
-    if(!N.started&&N.seats.length<5){s={};N.seats.push(s)}
-    else if(N.started)s=N.seats.find(x=>x.bot);
-    if(!s){tx(c,{t:'full'});return null}
-    s.name=uniq(name,s);s.token=t;s.bot=false}
-  if(s.conn&&s.conn.id===f){tx(c,N.started?view(N.seats.indexOf(s)):lobbyFor(N.seats.indexOf(s)));return s}
-  s.conn=c;s.on=true;s.seen=Date.now();
-  N.n=Math.max(N.n,N.seats.length);changed();return s;
-}
-function drop(s){
-  s.conn=null;s.on=false;s.offAt=Date.now();
-  if(!net.started)net.seats=net.seats.filter(x=>x!==s);changed();
-}
-function changed(){if(!net.started)return lobby();NAMES=['Sinä',...net.seats.slice(1).map(s=>s.name)];
-  document.querySelectorAll('.seat').forEach(e=>e.querySelector('.plate b').textContent=NAMES[e.dataset.s]);if(!busy)step()}
-function remote(s,c){
-  const p=net.seats.indexOf(s);
-  if(!net.started||busy||g.phase!=='play'||g.turn!==p||!legal(g.hands[p],g.trick).includes(c))return tx(s.conn,view(p));
-  bring(p,c);step();
-}
-// Pelaajan p näkymä: paikat kierretään niin, että hän on 0, ja muiden kädestä lähtee vain korttien määrä.
-function view(p){
-  const n=g.n,rot=a=>a.map((_,i)=>a[(i+p)%n]),r=x=>(x-p+n)%n;
-  return{t:'state',id:g.id,n,nines:g.nines,round:g.round,phase:g.phase,turn:r(g.turn),mine:g.hands[p],left:rot(g.hands.map(h=>h.length)),
-    taken:rot(g.taken),totals:rot(g.totals),trick:g.trick.map(t=>({p:r(t.p),c:t.c})),played:g.played,
-    names:rot(net.seats.map(s=>s.name)),off:rot(net.seats.map(s=>!s.on&&!s.bot)),host:r(0)}
-}
-function keepRoom(){const N=net;save('room',N.host?{code:N.code,at:Date.now(),host:true,n:N.n,name:N.name,g:N.started?g:null,seats:N.seats.map(({name,token,bot})=>({name,token,bot}))}:{code:N.code,at:Date.now(),name:N.name})}
-function broadcast(){keepRoom();net.seats.forEach((s,p)=>p&&tx(s.conn,view(p)))}
-const netGame=()=>{g=newGame(net.n,cfg.level,cfg.nines);g.id=Date.now()};
-function startNet(){
-  const N=net;while(N.seats.length<N.n)N.seats.push({bot:true,name:botName()});
-  NAMES=['Sinä',...N.seats.slice(1).map(s=>s.name)];N.started=true;netGame();$('dNet').close();document.body.classList.remove('home');begin();
-}
-
-/* Huoneeseen liittyjä */
+function beat(){if(Date.now()-net.seen>10000){lost();listen()}api('ping').catch(()=>{})}
+const woke=()=>{if(net&&document.visibilityState==='visible'&&Date.now()-net.seen>4000){lost();listen()}};
+document.addEventListener('visibilitychange',woke);addEventListener('online',woke);addEventListener('pageshow',woke);
 function lost(){const N=net;if(N.lost)return;N.lost=true;if(N.started){if(!busy)draw()}else lobby()}
+function leave(msg){
+  const N=net;if(!N)return;clearInterval(N.beat);clearTimeout(N.retry);clearTimeout(timer);N.es.close();net=null;save('paikka','');
+  NAMES=BOTS;g=solo;setLevel();busy=false;
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('home');home();if(msg)openNet(msg);
+}
 function got(m){
-  const N=net;
-  N.seen=Date.now();
-  if(m.t==='who')return tx(N.conn,hi());
-  if(m.t==='full')return leave('Huone on täynnä.');
-  if(m.t==='end')return leave('Huoneen luoja sulki huoneen.');
-  if(m.t!=='lobby'&&m.t!=='state')return;
-  if(!N.joined||N.lost){N.joined=true;N.lost=false;N.fresh=true;keepRoom()}
-  if(m.t==='lobby'){N.names=m.names.map(clean);N.n=+m.n;N.me=+m.me;return lobby()}
+  const N=net;N.seen=Date.now();
+  if(m.t==='ulos')return leave('Et ole enää pelissä. Voit liittyä uudelleen.');
+  if(m.t==='ping')return;
+  N.lost=false;
+  if(m.t==='lobby'){N.names=m.names.map(clean);N.me=+m.me;N.queue=[];
+    if(N.started){N.started=false;busy=false;g=solo;if($('dScore').open)$('dScore').close();if($('dMenu').open)$('dMenu').close();document.body.classList.add('home')}
+    return lobby()}
   N.queue.push(m);if(!busy)drain();
 }
-function drain(){while(net&&!net.host&&net.queue.length&&!busy)show(net.queue.shift())}
+function drain(){while(net&&net.queue.length&&!busy)show(net.queue.shift())}
+// Lähettää oman kortin, kunnes palvelin vastaa. Vastaus on ajantasainen tilanne.
+async function send(S){
+  const N=net;for(;;){
+    try{const v=await api('pelaa',{c:S.c,at:S.at});if(net!==N||N.sent!==S)return;N.sent=null;return got(v)}
+    catch(e){if(net!==N||N.sent!==S)return;if(e.status===410)return leave(e.message);await new Promise(r=>setTimeout(r,1000));if(net!==N||N.sent!==S)return}}
+}
 function show(m){
-  const N=net,o=g,num=a=>a.map(Number),first=!N.started||N.fresh;
+  const N=net,o=g,num=a=>a.map(Number),first=!N.started||N.fresh,S=N.sent;
+  // Oma kortti on jo pöydällä, mutta tämä tilanne on ajalta ennen sitä: älä palauta korttia käteen.
+  if(S&&N.started&&S.id===m.id&&S.round===m.round&&m.played.length<=S.at)return;
   const v={id:+m.id,n:+m.n,nines:num(m.nines),round:+m.round,phase:m.phase,turn:+m.turn,taken:num(m.taken),totals:num(m.totals),played:num(m.played),
     trick:m.trick.map(t=>({p:+t.p,c:+t.c})),hands:m.left.map((k,i)=>i?Array(+k).fill(null):num(m.mine)),voids:m.left.map(()=>[0,0,0,0])};
-  // Oma kortti on jo pöydällä, mutta luoja ei ole vielä saanut sitä: lähetä uudelleen, älä palauta korttia käteen.
-  const S=N.sent;if(S&&!first&&S.id===v.id&&S.round===v.round&&S.at===v.played.length&&Date.now()-S.t0<10000){if(Date.now()-S.t>1500){S.t=Date.now();tx(N.conn,{t:'play',c:S.c})}return}
-  N.sent=null;
-  NAMES=['Sinä',...m.names.slice(1).map(clean)];N.off=m.off;N.hostName=NAMES[+m.host];N.started=true;N.fresh=false;
+  NAMES=['Sinä',...m.names.slice(1).map(clean)];N.off=m.off;N.started=true;N.fresh=false;
   if($('dNet').open)$('dNet').close();if(v.phase==='play'&&$('dScore').open)$('dScore').close();
   const base=x=>x.played.length-x.trick.length,same=!first&&o.id===v.id&&o.round===v.round;
   if(same&&o.phase==='trick'&&!v.trick.length&&o.played.length===v.played.length)return collect(()=>{g=v});
+  if(same&&v.played.length<o.played.length)return; // vanhentunut
   g=v;
-  if(same&&base(o)===base(v)&&v.trick.length>=o.trick.length&&o.trick.every((t,i)=>t.c===v.trick[i].c)){
+  if(same&&base(o)===base(v)&&o.trick.every((t,i)=>t.c===v.trick[i]?.c)){
     document.querySelectorAll('.seat').forEach(e=>e.querySelector('.plate b').textContent=NAMES[e.dataset.s]);
     v.trick.slice(o.trick.length).forEach(t=>put(t,from(t.p)));return step()}
   document.body.classList.remove('home');build();step(!same&&!v.played.length);
 }
-
-/* Huoneikkuna */
-function openNet(msg,code){
-  $('netMsg').textContent=msg||'';$('netMsg').hidden=!msg;$('netName').value=load('name','');if(code)$('netCode').value=code;
+function openNet(msg){
+  $('netMsg').textContent=msg||'';$('netMsg').hidden=!msg;$('netName').value=load('name','');
   $('netJoin').hidden=false;$('netRoom').hidden=true;if(!$('dNet').open)$('dNet').showModal();
 }
-const lobbyFor=i=>({t:'lobby',names:net.seats.map(x=>x.name),n:net.n,me:i});
 function lobby(){
   const N=net;$('netMsg').hidden=$('netJoin').hidden=true;$('netRoom').hidden=false;if(!$('dNet').open)$('dNet').showModal();
-  $('roomCode').textContent=N.code;$('netHost').hidden=!N.host;$('bShare').disabled=N.host&&!N.open;
-  if(N.host){
-    for(const o of $('netN').options)o.disabled=+o.value<N.seats.length;$('netN').value=N.n;$('bStart').disabled=!N.open||N.seats.length<2;
-    N.seats.forEach((s,i)=>i&&tx(s.conn,lobbyFor(i)));
-  }
-  const names=N.host?N.seats.map(s=>s.name):N.names||[],me=N.host?0:N.me;
-  $('netList').innerHTML=names.map((x,i)=>`<div class="row">${ava(i)}<b>${x}${i===me?' (sinä)':''}</b></div>`).join('')+(names.length&&N.n>names.length?`<p class="fine">Botit täyttävät ${N.n-names.length===1?'yhden tyhjän paikan':N.n-names.length+' tyhjää paikkaa'}.</p>`:'');
-  $('netState').textContent=N.host?(!N.open?'Avataan huonetta…':N.seats.length<2?'Lähetä koodi tai linkki muille. Pidä peli auki tällä puhelimella.':'Aloita, kun kaikki ovat mukana.')
-    :!N.joined?'Yhdistetään…':N.lost?'Yhteys katkesi. Yhdistetään uudelleen…':'Olet mukana. Odotetaan, että huoneen luoja aloittaa.';
+  $('netList').innerHTML=N.names.map((x,i)=>`<div class="row">${ava(i)}<b>${x}${i===N.me?' (sinä)':''}</b></div>`).join('');
+  $('netState').textContent=N.lost?'Yhteys läppäriin katkesi. Yhdistetään uudelleen…':N.names.length?'Olet mukana. Peli aloitetaan läppäriltä.':'Yhdistetään…';
 }
-const roomUrl=()=>location.origin+location.pathname+'?huone='+net.code;
-const myName=()=>{const n=clean($('netName').value);if(!n){$('netMsg').textContent='Kirjoita ensin nimesi.';$('netMsg').hidden=false;$('netName').focus();return''}save('name',n);return n};
-const host=(name,o={})=>begin2({host:true,code:newCode(),name,n:4,seats:[{name,on:true}],...o});
-const join=(name,code,joined=false)=>begin2({host:false,code,name,joined,t0:Date.now(),seen:Date.now()});
-function back(){
-  const r=room();if(!r)return home();
-  if(!r.host)return join(r.name,r.code,true);
-  host(r.name,{code:r.code,n:r.n,resumed:true,seats:r.g?r.seats.map((s,i)=>({...s,on:!i,offAt:Date.now()})):[{name:r.name,on:true}]});
-  if(r.g){g=r.g;net.started=true;NAMES=['Sinä',...net.seats.slice(1).map(s=>s.name)];$('dNet').close();document.body.classList.remove('home');begin()}
-}
+$('bNet').hidden=$('bMenuNet').hidden=!NET;
 $('bNet').onclick=$('bMenuNet').onclick=()=>{$('dMenu').close();openNet()};
-$('bBack').onclick=back;
-$('bHost').onclick=()=>{const n=myName();if(n)host(n)};
-$('joinForm').onsubmit=e=>{e.preventDefault();const n=myName();if(!n)return;const c=$('netCode').value.toUpperCase().replace(/[^A-Z]/g,'');
-  if(c.length!==5){$('netMsg').textContent='Huonekoodissa on viisi kirjainta.';$('netMsg').hidden=false;return}join(n,c)};
-$('netN').onchange=e=>{net.n=+e.target.value;lobby()};
-$('bStart').onclick=()=>{if(net&&net.host&&net.seats.length>1)startNet()};
-$('bShare').onclick=async()=>{const url=roomUrl();try{if(navigator.share)await navigator.share({title:'Varo haisunäätää',text:'Liity peliin, huone '+net.code,url});else{await navigator.clipboard.writeText(url);$('netState').textContent='Linkki kopioitu.'}}catch(e){if(e.name!=='AbortError')$('netState').textContent=url}};
-$('bLeaveRoom').onclick=()=>leave();
-$('bLeave').onclick=()=>{if(confirm(net.host?'Suljetaanko huone kaikilta?':'Poistutaanko huoneesta? Botti jatkaa puolestasi.'))leave()};
+$('joinForm').onsubmit=async e=>{e.preventDefault();const name=clean($('netName').value).trim(),err=t=>{$('netMsg').textContent=t;$('netMsg').hidden=false};
+  if(!name){err('Kirjoita ensin nimesi.');$('netName').focus();return}save('name',name);
+  $('bJoin').disabled=true;try{joinNet((await api('liity',{name})).token)}catch(x){err(x.status?x.message:'Läppäriin ei saada yhteyttä. Tarkista, että olet samassa wifissä.')}$('bJoin').disabled=false};
+const quit=()=>{api('poistu').catch(()=>{});leave()};
+$('bLeaveRoom').onclick=quit;
+$('bLeave').onclick=()=>{if(confirm('Poistutaanko pelistä? Botti jatkaa puolestasi.'))quit()};
 $('dNet').addEventListener('cancel',e=>{if(net)e.preventDefault()});
 
 look(cfg.look);home();
-{const c=(new URLSearchParams(location.search).get('huone')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5),r=room();
-  if(c){history.replaceState(null,'',location.pathname);if(r&&r.code===c)back();else openNet('',c)}}
+if(NET){const t=load('paikka','');if(t)joinNet(t);else openNet()}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

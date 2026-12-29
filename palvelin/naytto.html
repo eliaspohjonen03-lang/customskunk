@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>Varo haisunäätää – läppäri</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0a1030;color:#f2f3ff;font:18px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:40px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+h1{font-size:38px;line-height:1.1;margin:0 0 6px}h2{font-size:22px;margin:0 0 12px}p{margin:0 0 12px}
+#qr{background:#fff;border-radius:18px;padding:16px;margin:16px 0}#qr svg{display:block;width:100%;height:auto}
+#osoite{font-size:22px;font-weight:700;overflow-wrap:anywhere}.fine{color:#aeb6e6;font-size:15px}
+.varoitus{border:2px solid #ffb347;border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.rivi{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #2b3570;font-size:20px}
+.rivi b{flex:1;overflow-wrap:anywhere}.rivi strong{font-size:26px;font-variant-numeric:tabular-nums}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+select,button{font:inherit;color:inherit;border-radius:12px;border:1px solid #7480c4;background:#141c4a;min-height:46px;padding:0 16px;cursor:pointer}
+button.go{background:#d06bff;color:#1a0b24;border:0;font-weight:700;width:100%;min-height:58px;margin:16px 0 10px;font-size:20px}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+.ala{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+</style></head><body><main>
+<section><h1>Varo haisunäätää</h1><p>Skannaa koodi puhelimen kameralla.</p>
+<div id="qr"></div><p id="osoite"></p><p class="fine" id="verkko"></p>
+<p class="fine">Puhelimen pitää olla samassa wifissä kuin tämä läppäri. Pidä läppäri auki koko pelin ajan.</p></section>
+<section><div class="varoitus" id="varoitus" role="alert" hidden></div>
+<h2 id="otsikko">Pelaajat</h2><div id="lista"></div>
+<div id="asetukset"><label>Pelaajia yhteensä<select id="n"><option>3</option><option selected>4</option><option>5</option></select></label>
+<label>Bottien taso<select id="easy"><option value="0">Normaali</option><option value="1">Helppo</option></select></label>
+<label>Näätiä keltaisessa ysissä<select id="y1"><option>1</option><option>3</option></select></label>
+<label>Näätiä vihreässä ysissä<select id="y2"><option>1</option><option selected>3</option></select></label>
+<label>Näätiä sinisessä ysissä<select id="y3"><option>1</option><option selected>3</option></select></label>
+<button class="go" id="aloita">Aloita peli</button><p class="fine">Botit täyttävät tyhjät paikat.</p></div>
+<button class="go" id="jatka" hidden></button>
+<div class="ala"><button id="oma">Pelaa itse tällä läppärillä</button><button id="lopeta" hidden>Lopeta tämä peli</button><button id="sulje">Sulje ohjelma</button></div>
+</section></main><script src="qr.js"></script><script>
+const $=i=>document.getElementById(i);let T=null,osoite,suljettu=false;
+const post=async(p,d={})=>{const r=await fetch('api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});if(!r.ok)alert((await r.json()).virhe);hae()};
+const el=(t,s)=>{const e=document.createElement(t);e.textContent=s;return e};
+function piirra(){
+  const g=T.peli,v=T.verkko;
+  if(v.osoite!==osoite){osoite=v.osoite;$('osoite').textContent=osoite||'Verkkoa ei löydy';$('qr').replaceChildren(...(osoite?[QR.svg(osoite,320)]:[]))}
+  $('verkko').textContent=(v.nimi?'Verkko: '+v.nimi+'. ':'')+(v.muut.length?'Jos osoite ei aukea, kokeile: '+v.muut.join(' tai '):'');
+  const w=!v.osoite?'Läppäri ei ole missään verkossa. Yhdistä se samaan wifiin kuin puhelimet.'
+    :v.tyyppi==='Public'?'Windows pitää tätä verkkoa julkisena, joten puhelimet eivät pääse mukaan. Jos tämä on oma kotiverkko, avaa Asetukset > Verkko ja internet > wifin ominaisuudet ja valitse Yksityinen verkko.'
+    :T.palomuuri==='odottaa'?'Odotetaan palomuurin avaamista. Vastaa Kyllä Windowsin kysymykseen.'
+    :T.palomuuri==='hylatty'?'Palomuuria ei avattu, joten puhelimet eivät pääse mukaan. Sulje ohjelma, käynnistä se uudelleen ja vastaa Kyllä.'
+    :T.palomuuri==='esto'?'Windowsin palomuurissa on sääntö, joka estää Pythonin. Poista se: Windowsin suojaus > Palomuuri > Salli sovellus palomuurin läpi.':'';
+  $('varoitus').textContent=w;$('varoitus').hidden=!w;
+  $('otsikko').textContent=!g?'Pelaajat':g.phase==='over'?'Peli on päättynyt':'Kierros '+g.round+'/6';
+  const j=T.pelaajat.map((p,i)=>i);if(g)j.sort((a,b)=>g.totals[a]-g.totals[b]);
+  $('lista').replaceChildren(...j.map(i=>{const p=T.pelaajat[i],r=el('div','');r.className='rivi';
+    r.append(el('b',p.name+(p.bot?' (botti)':p.on?'':' (yhteys poikki)')));if(g)r.append(el('strong',g.totals[i]+(g.phase==='play'||g.phase==='trick'?' + '+g.taken[i]:'')));
+    if(!p.bot){const b=el('button','Poista');b.setAttribute('aria-label','Poista '+p.name);b.onclick=()=>{if(confirm('Poistetaanko '+p.name+' pelistä?'))post('poista',{i,name:p.name})};r.append(b)}return r}));
+  if(!T.pelaajat.length)$('lista').append(el('p','Kukaan ei ole vielä liittynyt.'));
+  $('asetukset').hidden=!!g;$('lopeta').hidden=!g;$('aloita').disabled=!T.pelaajat.length;
+  for(const o of $('n').options)o.disabled=+o.value<T.pelaajat.length;if($('n').selectedOptions[0].disabled)$('n').value=T.pelaajat.length;
+  $('jatka').hidden=!g||!['round','over'].includes(g.phase);$('jatka').textContent=g&&g.phase==='over'?'Pelaa uudestaan':'Jaa seuraava kierros';
+}
+let avain='';
+async function hae(){try{const t=await(await fetch('api/tila')).text();if(t!==avain){avain=t;T=JSON.parse(t);piirra()}}catch{avain='';$('varoitus').textContent=suljettu?'Ohjelma on suljettu. Voit sulkea tämän välilehden.':'Ohjelma ei vastaa. Käynnistä se uudelleen, niin peli jatkuu samasta kohdasta.';$('varoitus').hidden=false}}
+$('aloita').onclick=()=>post('aloita',{n:+$('n').value,easy:$('easy').value==='1',nines:[1,2,3].map(i=>+$('y'+i).value)});
+$('oma').onclick=()=>window.open('http://localhost:'+T.portti+'/','_blank','noopener');
+$('jatka').onclick=()=>post('jatka',T.peli);
+$('lopeta').onclick=()=>{if(confirm('Lopetetaanko peli kaikilta?'))post('lopeta')};
+$('sulje').onclick=()=>{if(confirm('Suljetaanko ohjelma?')){suljettu=true;post('sulje').catch(()=>{})}};
+const lukko=()=>{if(document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+lukko();document.addEventListener('visibilitychange',lukko);hae();setInterval(hae,1000);
+</script></body></html>
